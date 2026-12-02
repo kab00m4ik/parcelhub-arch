@@ -1,0 +1,59 @@
+{
+  "consumer": "ParcelHubWebClient",
+  "provider": "ParcelHubShipmentsAPI",
+  "interactions": [
+    {
+      "description": "Створення відправлення та отримання початкового стану CREATED",
+      "request": {
+        "method": "POST",
+        "path": "/shipments",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "id": "shp-contract-01",
+          "senderId": "user-alice",
+          "recipientName": "Тарас Шевченко",
+          "lockerId": "locker-ternopil-01",
+          "cellSize": "M",
+          "weightGrams": 2500
+        }
+      },
+      "response": {
+        "status": 201,
+        "requiredFields": {
+          "id": "string",
+          "senderId": "string",
+          "recipientName": "string",
+          "lockerId": "string",
+          "cellSize": "string",
+          "weightGrams": "number",
+          "status": "string"
+        },
+        "expectedValues": {
+          "id": "shp-contract-01",
+          "status": "CREATED"
+        }
+      }
+    },
+    {
+      "description": "Отримання стану відправлення після резервування комірки",
+      "request": {
+        "method": "GET",
+        "path": "/shipments/shp-contract-01"
+      },
+      "response": {
+        "status": 200,
+        "requiredFields": {
+          "id": "string",
+          "status": "string",
+          "weightGrams": "number"
+        },
+        "expectedValues": {
+          "id": "shp-contract-01",
+          "status": "CELL_RESERVED"
+        }
+      }
+    }
+  ]
+}
