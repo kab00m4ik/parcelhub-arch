@@ -7,6 +7,8 @@
     "test:domain": "node --import tsx --test src/tests/shipment.test.ts"
     "test:saga": "node --import tsx --test src/tests/saga.test.ts"
     "evaluate": "node --import tsx src/evaluation/evaluate.ts"
+    "test:api": "node --import tsx --test src/tests/api.test.ts",
+    "test:contract": "node --import tsx --test src/tests/contract-consumer.test.ts src/tests/contract-provider.test.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
