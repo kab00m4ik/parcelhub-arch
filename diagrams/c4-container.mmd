@@ -1,1 +1,22 @@
+flowchart TB
+    customer["<b>Відправник / Отримувач</b><br/>[Person]"]
+    operator["<b>Оператор</b><br/>[Person]"]
 
+    subgraph parcelhubBoundary["ParcelHub — Модульний моноліт"]
+        gateway["<b>API / Gateway шар</b><br/>[Container: Node.js / TypeScript]<br/>Маршрутизація, rate limit,<br/>resilience, JWT-перевірка"]
+        appCore["<b>Ядро застосунку (Модулі)</b><br/>[Container: Node.js / TypeScript]<br/>Shipment, Locker, Saga, Auth:<br/>бізнес-логіка та сценарії"]
+        worker["<b>Обробник подій (Consumer)</b><br/>[Container: Node.js / TypeScript]<br/>Асинхронна обробка подій<br/>та ідемпотентні проєкції"]
+    end
+
+    db[("<b>Реляційна БД</b><br/>[Container: SQLite / PostgreSQL]<br/>Відправлення, комірки,<br/>журнал Saga, оброблені event_id")]
+    broker[("<b>Брокер повідомлень</b><br/>[Container: RabbitMQ]<br/>Durable-черги доменних подій<br/>та черга помилок (DLQ)")]
+    extDep["<b>Зовнішні сервіси / Заглушка</b><br/>[External System]<br/>Тарифікація/оплата та<br/>зовнішні залежності"]
+
+    customer -->|"HTTPS / REST JSON"| gateway
+    operator -->|"HTTPS / REST JSON"| gateway
+    gateway -->|"HTTP / In-process виклики"| appCore
+    appCore -->|"SQL (порти/адаптери)"| db
+    appCore -->|"AMQP (публікація подій)"| broker
+    broker -->|"AMQP (споживання + ACK)"| worker
+    worker -->|"SQL транзакції"| db
+    gateway -->|"HTTP / JSON (timeout, CB)"| extDep
