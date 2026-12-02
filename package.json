@@ -12,6 +12,8 @@
     "test:eda": "node --import tsx --test src/tests/eda.test.ts"
     "test:gateway": "node --import tsx --test src/tests/gateway.test.ts",
     "bench:gateway": "node --import tsx src/gateway/bench.ts"
+    "test:auth": "node --import tsx --test src/tests/auth.test.ts",
+    "exp:sensitivity": "node --import tsx src/gateway/sensitivity-experiment.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
