@@ -1,0 +1,15 @@
+flowchart TB
+    customer["<b>Відправник / Отримувач</b><br/>[Person]<br/>Створює відправлення, перевіряє<br/>статус та скасовує свої посилки"]
+    operator["<b>Оператор підтримки</b><br/>[Person]<br/>Перевіряє відправлення та стан<br/>комірок поштоматів"]
+
+    parcelhub["<b>ParcelHub</b><br/>[Software System]<br/>Вебсистема бронювання комірок<br/>поштоматів і керування відправленнями"]
+
+    payment["<b>Платіжний / Тарифний сервіс</b><br/>[External System]<br/>Зовнішня система тарифікації<br/>та підтвердження оплати"]
+    lockerHw["<b>Контролер поштомата / Зовнішній реєстр</b><br/>[External System]<br/>Зовнішній сервіс стану комірок<br/>та видачі/прийому посилок"]
+    notify["<b>Сервіс сповіщень</b><br/>[External System]<br/>Надсилає SMS/Email/Push<br/>про статус відправлення"]
+
+    customer -->|"HTTPS / REST JSON<br/>Оформлення, трекінг, скасування"| parcelhub
+    operator -->|"HTTPS / REST JSON<br/>Операційний перегляд і контроль"| parcelhub
+    parcelhub -->|"HTTPS / JSON<br/>Розрахунок вартості / оплата"| payment
+    parcelhub -->|"HTTPS / JSON<br/>Перевірка та синхронізація комірок"| lockerHw
+    parcelhub -->|"AMQP / HTTPS<br/>Події статусів відправлень"| notify
