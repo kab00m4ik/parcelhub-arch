@@ -1,0 +1,9 @@
+flowchart LR
+    client["<b>Клієнт / Тест</b><br/>x-client-id, x-request-id"]
+    gw["<b>API Gateway (127.0.0.1)</b><br/>Rate Limit (429) • Timeout / Deadline<br/>Retry (backoff + jitter) • Circuit Breaker"]
+    api["<b>Shipments API (ЛР №5)</b><br/>POST/GET/reserve/cancel<br/>(без авто-ретраю мутацій)"]
+    stub["<b>Керована HTTP-заглушка залежності</b><br/>Затримка, 503/500 помилки,<br/>лічильник викликів"]
+
+    client -->|"HTTP + x-request-id"| gw
+    gw -->|"Маршрутизація / BFF"| api
+    gw -->|"HTTP (прокидається x-request-id)"| stub
