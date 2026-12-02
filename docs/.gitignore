@@ -1,1 +1,9 @@
-
+node_modules/
+dist/
+coverage/
+*.sqlite
+*.sqlite-journal
+*.db
+.env
+.env.*
+!.env.example
