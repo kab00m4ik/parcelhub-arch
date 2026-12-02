@@ -3,19 +3,27 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "description": "ParcelHub architecture project across Labs 1-8 (DDD, Saga, ATAM/CBAM, OpenAPI, EDA, API Gateway, JWT/RBAC/ownership)",
   "scripts": {
-    "test:domain": "node --import tsx --test src/tests/shipment.test.ts"
-    "test:saga": "node --import tsx --test src/tests/saga.test.ts"
-    "evaluate": "node --import tsx src/evaluation/evaluate.ts"
+    "test:domain": "node --import tsx --test src/tests/shipment.test.ts",
+    "test:saga": "node --import tsx --test src/tests/saga.test.ts",
+    "evaluate": "node --import tsx src/evaluation/evaluate.ts",
     "test:api": "node --import tsx --test src/tests/api.test.ts",
-    "test:contract": "node --import tsx --test src/tests/contract-consumer.test.ts src/tests/contract-provider.test.ts"
-    "test:eda": "node --import tsx --test src/tests/eda.test.ts"
+    "test:contract": "node --import tsx --test src/tests/contract-consumer.test.ts src/tests/contract-provider.test.ts",
+    "test:eda": "node --import tsx --test src/tests/eda.test.ts",
     "test:gateway": "node --import tsx --test src/tests/gateway.test.ts",
-    "bench:gateway": "node --import tsx src/gateway/bench.ts"
+    "bench:gateway": "node --import tsx src/gateway/bench.ts",
     "test:auth": "node --import tsx --test src/tests/auth.test.ts",
     "exp:sensitivity": "node --import tsx src/gateway/sensitivity-experiment.ts"
   },
+  "dependencies": {
+    "amqplib": "^0.10.4",
+    "better-sqlite3": "^11.7.0",
+    "jose": "^5.9.6"
+  },
   "devDependencies": {
+    "@types/amqplib": "^0.10.6",
+    "@types/better-sqlite3": "^7.6.12",
     "@types/node": "^22.10.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
