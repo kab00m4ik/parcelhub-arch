@@ -1,0 +1,251 @@
+openapi: 3.1.1
+info:
+  title: ParcelHub Shipments API
+  version: 1.0.0
+  description: REST API для створення, перегляду, резервування комірки, підтвердження та скасування поштових відправлень.
+servers:
+  - url: http://127.0.0.1:3000
+    description: Локальний сервер розробки та тестування
+
+paths:
+  /shipments:
+    post:
+      summary: Створити нове поштове відправлення
+      operationId: createShipment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateShipmentRequest'
+            example:
+              id: shp-5001
+              senderId: user-alice
+              recipientName: Марія Коваленко
+              lockerId: locker-ternopil-01
+              cellSize: M
+              weightGrams: 4200
+      responses:
+        '201':
+          description: Відправлення успішно створено
+          headers:
+            Location:
+              description: URI створеного ресурсу
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShipmentResponse'
+        '400':
+          description: Некоректний синтаксис JSON або відсутні обов'язкові поля
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Відправлення з таким ідентифікатором вже існує
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Порушення доменного інваріанта (неприпустима вага або перевищення ліміту комірки)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /shipments/{shipmentId}:
+    get:
+      summary: Отримати стан поштового відправлення за ідентифікатором
+      operationId: getShipmentById
+      parameters:
+        - name: shipmentId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        '200':
+          description: Поточний стан відправлення
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShipmentResponse'
+        '404':
+          description: Відправлення не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /shipments/{shipmentId}/reserve:
+    post:
+      summary: Зарезервувати комірку поштомата для відправлення
+      operationId: reserveShipmentCell
+      parameters:
+        - name: shipmentId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReserveCellRequest'
+            example:
+              cellNumber: A-07
+      responses:
+        '200':
+          description: Комірку успішно зарезервовано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShipmentResponse'
+        '400':
+          description: Некоректний запит
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Відправлення не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Конфлікт стану (резервування недозволене у поточному статусі)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /shipments/{shipmentId}/cancel:
+    post:
+      summary: Скасувати поштове відправлення
+      operationId: cancelShipment
+      parameters:
+        - name: shipmentId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelShipmentRequest'
+            example:
+              reason: Відправник передумав
+      responses:
+        '200':
+          description: Відправлення скасовано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShipmentResponse'
+        '404':
+          description: Відправлення не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Заборонений перехід із фінального стану (DELIVERED або CANCELLED)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    CellSize:
+      type: string
+      enum: [S, M, L]
+
+    ShipmentStatus:
+      type: string
+      enum: [CREATED, CELL_RESERVED, CONFIRMED, DELIVERED, CANCELLED]
+
+    CreateShipmentRequest:
+      type: object
+      required: [id, senderId, recipientName, lockerId, cellSize, weightGrams]
+      properties:
+        id:
+          type: string
+          minLength: 1
+        senderId:
+          type: string
+          minLength: 1
+        recipientName:
+          type: string
+          minLength: 1
+        lockerId:
+          type: string
+          minLength: 1
+        cellSize:
+          $ref: '#/components/schemas/CellSize'
+        weightGrams:
+          type: integer
+          minimum: 1
+          maximum: 30000
+
+    ReserveCellRequest:
+      type: object
+      required: [cellNumber]
+      properties:
+        cellNumber:
+          type: string
+          minLength: 1
+
+    CancelShipmentRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+
+    ShipmentResponse:
+      type: object
+      required: [id, senderId, recipientName, lockerId, cellSize, weightGrams, status, reservation]
+      properties:
+        id:
+          type: string
+        senderId:
+          type: string
+        recipientName:
+          type: string
+        lockerId:
+          type: string
+        cellSize:
+          $ref: '#/components/schemas/CellSize'
+        weightGrams:
+          type: integer
+        status:
+          $ref: '#/components/schemas/ShipmentStatus'
+        reservation:
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [lockerId, cellNumber, size]
+              properties:
+                lockerId:
+                  type: string
+                cellNumber:
+                  type: string
+                size:
+                  $ref: '#/components/schemas/CellSize'
+
+    ErrorResponse:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+        message:
+          type: string
