@@ -1,0 +1,17 @@
+flowchart LR
+    client["<b>Клієнт (Customer / Operator)</b><br/>Bearer JWT (sub, role, iss, aud, exp)"]
+
+    subgraph untrusted["Зона поза довірою (Untrusted)"]
+        net["HTTP запит + заголовки"]
+    end
+
+    subgraph gatewayZone["Межа довіри 1: Auth Gateway / Guard"]
+        jwtVerify["Перевірка JWT (jose)<br/>alg=HS256, iss, aud, exp<br/>401 при помилці"]
+    end
+
+    subgraph appZone["Межа довіри 2: Application & Domain Owner"]
+        rbacOwn["RBAC + Ownership Check<br/>shipment.senderId === sub<br/>403 при порушенні прав"]
+        repo[("Сховище Shipment<br/>(Власник даних)")]
+    end
+
+    client --> net --> jwtVerify --> rbacOwn --> repo
