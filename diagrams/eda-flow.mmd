@@ -1,0 +1,12 @@
+flowchart LR
+    pub["<b>Publisher</b><br/>Публікатор події<br/>ShipmentDelivered"]
+    rmq[("<b>RabbitMQ</b><br/>Durable черга<br/>shipment.delivered")]
+    dlq[("<b>RabbitMQ DLQ</b><br/>Черга помилок<br/>shipment.delivered.dlq")]
+    cons["<b>DeliveryProjectionConsumer</b><br/>Ідемпотентний споживач<br/>(retries + backoff)"]
+    db[("<b>SQLite DB</b><br/>processed_events (PK)<br/>delivered_shipments")]
+
+    pub -->|"persistent msg + confirms"| rmq
+    rmq -->|"deliver (manual ACK)"| cons
+    cons -->|"BEGIN -> INSERT event_id<br/>& projection -> COMMIT"| db
+    cons -->|"ACK після COMMIT"| rmq
+    cons -->|"Невалідні або вичерпано ретраї"| dlq
