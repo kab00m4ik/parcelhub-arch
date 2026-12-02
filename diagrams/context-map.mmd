@@ -1,0 +1,7 @@
+flowchart LR
+    shipments["<b>Shipments Context</b><br/>(Core Domain)<br/>Агрегат Shipment,<br/>бізнес-інваріанти та події"]
+    lockers["<b>Lockers Context</b><br/>(Supporting Subdomain)<br/>Поштомати, доступність<br/>та бронювання комірок"]
+    notifications["<b>Notifications & Billing</b><br/>(Generic Subdomain)<br/>Розрахунок тарифу та<br/>сповіщення клієнтів"]
+
+    shipments -->|"Контракт команд / Saga<br/>(Customer-Supplier)"| lockers
+    shipments -->|"Доменні події<br/>(Published Language)"| notifications
