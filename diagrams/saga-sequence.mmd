@@ -1,0 +1,30 @@
+sequenceDiagram
+    autonumber
+    actor Client as Клієнт
+    participant Orch as Saga Orchestrator
+    participant Locker as LockerParticipant
+    participant Shipment as ShipmentParticipant
+
+    Client->>Orch: startSaga(sagaId, shipmentId, lockerId, cellNumber)
+    Orch->>Locker: ReserveCellCommand(sagaId, opId_1, shipmentId, cellNumber)
+    Locker-->>Orch: OK (Cell RESERVED)
+
+    Orch->>Shipment: ConfirmShipmentCommand(sagaId, opId_2, shipmentId, cellNumber)
+    alt Успішне підтвердження
+        Shipment-->>Orch: OK (Shipment CONFIRMED)
+        Orch-->>Client: Saga COMPLETED
+    else Помилка другого кроку (напр. ліміт ваги / відмова підтвердження)
+        Shipment-->>Orch: ERROR (Confirm failed)
+        Orch->>Locker: ReleaseCellCommand(sagaId, opId_comp, shipmentId, cellNumber)
+        alt Компенсація успішна
+            Locker-->>Orch: OK (Cell FREE)
+            Orch-->>Client: Saga COMPENSATED
+        else Тимчасовий збій компенсації
+            Locker-->>Orch: ERROR (Compensation failed)
+            Orch-->>Client: Saga COMPENSATION_FAILED (очікує retry)
+            Client->>Orch: retryCompensation(sagaId)
+            Orch->>Locker: ReleaseCellCommand(sagaId, opId_comp, shipmentId, cellNumber)
+            Locker-->>Orch: OK (Cell FREE)
+            Orch-->>Client: Saga COMPENSATED
+        end
+    end
